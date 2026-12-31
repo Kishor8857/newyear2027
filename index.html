@@ -21,6 +21,7 @@
   p { font-size: clamp(1.1rem, 4.5vw, 1.5rem); line-height: 1.6; max-width: 600px; }
   .wish { font-size: clamp(1rem, 4vw, 1.25rem); }
   .gift { font-size: 6rem; animation: bounce 1.2s infinite; cursor: pointer; }
+  .timer { font-size: clamp(2.5rem, 12vw, 6rem); color: #ffb6c9; font-variant-numeric: tabular-nums; }
   button {
     background: #ffd66b; color: #111; border: 0; border-radius: 30px;
     padding: 12px 28px; font-size: 1.1rem; cursor: pointer;
@@ -91,7 +92,23 @@ function start() {
   clear();
   const gift = show("div", "🎁", "gift");
   show("p", "Tap the gift to open your surprise");
-  gift.onclick = celebrate;
+  gift.onclick = countdown;
+}
+
+function countdown() {
+  const midnight = new Date(2027, 0, 1);
+  if (Date.now() >= midnight) return celebrate();
+  clear();
+  show("p", "Counting down to 2027...");
+  const timer = show("div", "", "timer");
+  const tick = () => {
+    const left = Math.ceil((midnight - Date.now()) / 1000);
+    if (left <= 0) { clearInterval(loop); return celebrate(); }
+    const h = Math.floor(left / 3600), m = Math.floor(left / 60) % 60, s = left % 60;
+    timer.textContent = [h, m, s].map(n => String(n).padStart(2, "0")).join(":");
+  };
+  const loop = setInterval(tick, 250);
+  tick();
 }
 
 async function celebrate() {
@@ -106,7 +123,7 @@ async function celebrate() {
   show("p", MESSAGE, "wish");
   show("p", "From Kishor M");
   show("button", "Reply on WhatsApp").onclick = () => {
-    open(`https://wa.me/${7026180313}`, "_blank");
+    open(`https://wa.me/917026180313`, "_blank");
   };
   show("button", "Replay 🔁").onclick = () => { onclick = null; start(); };
   firework();
